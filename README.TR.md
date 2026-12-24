@@ -10,6 +10,7 @@
   <strong>JavaScript</strong> ·
   <strong>Piper TTS</strong> ·
   <strong>Edge TTS</strong>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0"></a>
 </p>
 
 <p>
@@ -1837,11 +1838,7 @@ Bir modelin ücretsiz indirilebilmesi, ticari kullanım veya yeniden dağıtım 
 
 ## Proje lisansı
 
-Proje için bir lisans dosyası yayımlanmadan önce lisans tercihi belirlenmelidir.
-
-Örneğin MIT lisansı tercih edilirse depo kök dizininde `LICENSE` dosyası bulunmalı ve ilgili lisans metni eksiksiz eklenmelidir.
-
-**Önemli:** Projenin lisansı belirlenmeden README içerisinde kesin bir lisans türü ilan edilmemelidir.
+Projenin efem360'a ait özgün yazılım kodu [GNU GPL v3.0](./LICENSE) (`GPL-3.0-only`) kapsamında lisanslanmıştır. Copyright © 2026 efem360. Üçüncü taraf motorlar, bağımlılıklar, ses modelleri ve diğer varlıklar kendi lisanslarına tabidir; bu lisans onların yeniden dağıtımına ek izin vermez. Yazılım geçerli hukukun izin verdiği ölçüde garantisiz sunulur.
 
 ---
 
