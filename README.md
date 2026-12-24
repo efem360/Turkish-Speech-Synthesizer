@@ -16,6 +16,7 @@
   <a href="#turkce-karakter-ve-unicode-destegi">
     <img src="https://img.shields.io/badge/Language-English%20%2B%20Turkish-E30A17?style=for-the-badge" alt="Turkish">
   </a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0"></a>
 </p>
 
 <p>
@@ -1428,7 +1429,7 @@ Therefore:
 - Third-party software notices should be preserved.
 - Models with unknown license information should not be redistributed.
 
-**The final license of the project must be determined separately by the repository owner.**
+Project-owned original software is licensed under [GNU GPL v3.0](./LICENSE) (`GPL-3.0-only`). Copyright © 2026 efem360. Third-party engines, dependencies, voice models and other assets retain their respective licenses; this license grants no additional redistribution rights over them. Software is provided without warranty to the extent permitted by law.
 
 ---
 <a id="project-information"></a>
