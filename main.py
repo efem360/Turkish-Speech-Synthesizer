@@ -386,7 +386,9 @@ def api_storage():
 
 @app.post("/api/install")
 def api_install():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="İstek JSON nesnesi olmalıdır."), 400
     voice_id = str(body.get("voice", ""))
     row = next((v for v in VOICE_CATALOG if v["id"] == voice_id), None)
     if not row or row["install"] == "none":
@@ -396,7 +398,9 @@ def api_install():
 
 @app.post("/api/verify")
 def api_verify():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="İstek JSON nesnesi olmalıdır."), 400
     voice_id = str(body.get("voice", ""))
     row = next((v for v in VOICE_CATALOG if v["id"] == voice_id), None)
     if not row or row["engine_id"] not in ("ema", "yazgi", "piper"):
@@ -413,8 +417,13 @@ def api_install_status(task_id):
 
 @app.post("/api/speak")
 def api_speak():
-    body = request.get_json(silent=True) or {}
-    text = str(body.get("text", "")).strip()
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="İstek JSON nesnesi olmalıdır."), 400
+    raw_text = body.get("text", "")
+    if not isinstance(raw_text, str):
+        return jsonify(error="Seslendirilecek metin yazı biçiminde olmalıdır."), 400
+    text = raw_text.strip()
     voice_id = str(body.get("voice", "edge-emel"))
     try: speed = float(body.get("speed", 1.0))
     except (TypeError, ValueError): speed = 1.0

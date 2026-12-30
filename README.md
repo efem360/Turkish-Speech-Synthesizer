@@ -1211,6 +1211,10 @@ python -m pip list
 python -c "import flask, edge_tts, pygame; print('Dependencies OK')"
 ```
 
+## Offline HTTP regression tests
+
+Run `python -m unittest discover -s tests -v` after installing the project dependencies. These tests exercise Flask's real request routing with synthetic input. All speech generation, installation and verification calls are mocked: malformed request bodies and non-text input must return JSON HTTP 400 without starting an engine. Normal Turkish text, numeric-string speed and valid task dispatch remain covered. This is not a Windows, model, online speech or audio-quality acceptance test.
+
 ## 21.3. Edge TTS test
 
 Example test:

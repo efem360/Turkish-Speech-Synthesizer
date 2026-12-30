@@ -1524,6 +1524,10 @@ python -m pip list
 python -c "import flask, edge_tts, pygame; print('Dependencies OK')"
 ```
 
+## Çevrimdışı HTTP regresyon testleri
+
+Proje bağımlılıklarını kurduktan sonra `python -m unittest discover -s tests -v` komutunu çalıştırın. Flask'ın gerçek HTTP yönlendirmesi sentetik girdilerle sınanır. Ses üretimi, kurulum ve doğrulama çağrıları taklit edilir: hatalı istek gövdesi ve metin olmayan giriş, motoru başlatmadan JSON HTTP 400 döndürmelidir. Normal Türkçe metin, metin olarak gönderilen hız değeri ve geçerli görev başlatma da sınanır. Bu test Windows, model, çevrimiçi ses üretimi veya ses kalitesi kabulü değildir.
+
 ## 21.3. Edge TTS testi
 
 Örnek test:
