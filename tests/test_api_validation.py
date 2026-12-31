@@ -115,5 +115,59 @@ class ApiValidationTests(unittest.TestCase):
             generate.assert_not_called()
 
 
+    def test_repeated_same_voice_operations_share_one_worker(self):
+        with patch.dict(main._TASKS, clear=True), patch.object(main.threading, "Thread") as worker:
+            one = self.post("/api/verify", {"voice": "piper-dfki"})
+            two = self.post("/api/verify", {"voice": "piper-dfki"})
+            self.assertEqual(one.status_code, 200)
+            self.assertEqual(two.json, one.json)
+            self.assertEqual(worker.call_count, 1)
+            self.assertEqual(main._TASKS[one.json["task_id"]]["operation"], "verify")
+
+            main._TASKS.clear()
+            worker.reset_mock()
+            one = self.post("/api/install", {"voice": "piper-dfki"})
+            two = self.post("/api/install", {"voice": "piper-dfki"})
+            self.assertEqual(one.status_code, 200)
+            self.assertTrue(one.json["created"])
+            self.assertEqual(two.json, {"task_id": one.json["task_id"], "created": False})
+            self.assertEqual(worker.call_count, 1)
+
+    def test_verify_during_install_reuses_full_installation(self):
+        with patch.dict(main._TASKS, clear=True), patch.object(main.threading, "Thread") as worker:
+            install = self.post("/api/install", {"voice": "piper-dfki"})
+            verify = self.post("/api/verify", {"voice": "piper-dfki"})
+            self.assertEqual(verify.status_code, 200)
+            self.assertEqual(verify.json, {"task_id": install.json["task_id"]})
+            self.assertEqual(worker.call_count, 1)
+            self.assertEqual(main._TASKS[install.json["task_id"]]["operation"], "install")
+
+    def test_install_during_verify_reports_conflict_then_can_retry(self):
+        with patch.dict(main._TASKS, clear=True), patch.object(main.threading, "Thread") as worker:
+            verify = self.post("/api/verify", {"voice": "piper-dfki"})
+            task_id = verify.json["task_id"]
+            install = self.post("/api/install", {"voice": "piper-dfki"})
+            self.assertEqual(install.status_code, 409)
+            self.assertEqual(install.json["task_id"], task_id)
+            self.assertIsInstance(install.json["error"], str)
+            self.assertNotIn("created", install.json)
+            self.assertEqual(worker.call_count, 1)
+            main._TASKS[task_id]["state"] = "completed"
+            retry = self.post("/api/install", {"voice": "piper-dfki"})
+            self.assertEqual(retry.status_code, 200)
+            self.assertTrue(retry.json["created"])
+            self.assertNotEqual(retry.json["task_id"], task_id)
+            self.assertEqual(worker.call_count, 2)
+
+    def test_different_voices_remain_independent(self):
+        with patch.dict(main._TASKS, clear=True), patch.object(main.threading, "Thread") as worker:
+            first = self.post("/api/install", {"voice": "piper-dfki"})
+            second = self.post("/api/verify", {"voice": "piper-fettah"})
+            self.assertEqual(first.status_code, 200)
+            self.assertEqual(second.status_code, 200)
+            self.assertNotEqual(first.json["task_id"], second.json["task_id"])
+            self.assertEqual(worker.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

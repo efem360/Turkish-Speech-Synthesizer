@@ -317,10 +317,21 @@ def verify_worker(task_id: str, voice_id: str):
         _logger.exception("Ses doğrulaması başarısız: %s", voice_id)
         update_task(task_id, state="failed", message="Doğrulama başarısız: " + str(exc), error=str(exc), progress=0, verified=False)
 
+class VoiceTaskConflict(RuntimeError):
+    def __init__(self, task_id: str):
+        self.task_id = task_id
+        super().__init__("Bu ses için doğrulama sürüyor. Kurulumu daha sonra yeniden başlatın.")
+
+
 def start_verify(voice_id: str):
     with _TASK_LOCK:
+        # Installation already includes verification; never start a second worker
+        # for the same voice while either operation is running.
+        for tid, task in _TASKS.items():
+            if task.get("voice_id") == voice_id and task.get("state") == "running":
+                return tid
         task_id = uuid.uuid4().hex[:12]
-        _TASKS[task_id] = {"id":task_id,"voice_id":voice_id,"state":"running","progress":None,
+        _TASKS[task_id] = {"id":task_id,"voice_id":voice_id,"operation":"verify","state":"running","progress":None,
                            "message":"Doğrulama kuyruğa alındı...","created":time.time(),"updated":time.time()}
     threading.Thread(target=verify_worker, args=(task_id, voice_id), daemon=True).start()
     return task_id
@@ -329,9 +340,12 @@ def start_install(voice_id: str):
     with _TASK_LOCK:
         for tid, task in _TASKS.items():
             if task.get("voice_id") == voice_id and task.get("state") == "running":
+                # A verification-only worker cannot satisfy an installation.
+                if task.get("operation") == "verify":
+                    raise VoiceTaskConflict(tid)
                 return tid, False
         task_id = uuid.uuid4().hex[:12]
-        _TASKS[task_id] = {"id":task_id,"voice_id":voice_id,"state":"running","progress":1,"message":"Kurulum kuyruğa alındı...","created":time.time(),"updated":time.time()}
+        _TASKS[task_id] = {"id":task_id,"voice_id":voice_id,"operation":"install","state":"running","progress":1,"message":"Kurulum kuyruğa alındı...","created":time.time(),"updated":time.time()}
     threading.Thread(target=install_worker, args=(task_id, voice_id), daemon=True).start()
     return task_id, True
 
@@ -394,7 +408,10 @@ def api_install():
     row = next((v for v in VOICE_CATALOG if v["id"] == voice_id), None)
     if not row or row["install"] == "none":
         return jsonify(error="Bu seçenek için otomatik kurulum mevcut değil."), 400
-    task_id, created = start_install(voice_id)
+    try:
+        task_id, created = start_install(voice_id)
+    except VoiceTaskConflict as exc:
+        return jsonify(error=str(exc), task_id=exc.task_id), 409
     return jsonify(task_id=task_id, created=created)
 
 @app.post("/api/verify")
