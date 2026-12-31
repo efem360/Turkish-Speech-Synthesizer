@@ -81,5 +81,39 @@ class ApiValidationTests(unittest.TestCase):
             verify.assert_called_once_with("piper-dfki")
 
 
+    def test_nonfinite_and_overflow_speed_preserves_default(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "fixture.wav"
+            sample.write_bytes(b"synthetic-response-fixture")
+            for speed in ("NaN", "Infinity", "-Infinity", 10**1000):
+                with self.subTest(speed_type=type(speed).__name__):
+                    with patch.object(main, "generate", return_value=sample) as generate:
+                        response = self.post("/api/speak", {
+                            "text": "Ses testi.", "voice": "edge-emel", "speed": speed})
+                        self.assertEqual(response.status_code, 200)
+                        response.close()
+                        generate.assert_called_once_with("Ses testi.", "edge-emel", 1.0)
+
+    def test_finite_speed_bounds_and_default_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "fixture.wav"
+            sample.write_bytes(b"synthetic-response-fixture")
+            for speed, expected in ((0.2, 0.5), (5, 2.0), ("1.25", 1.25), ("invalid", 1.0)):
+                with self.subTest(speed=speed):
+                    with patch.object(main, "generate", return_value=sample) as generate:
+                        response = self.post("/api/speak", {
+                            "text": "Ses testi.", "voice": "edge-emel", "speed": speed})
+                        self.assertEqual(response.status_code, 200)
+                        response.close()
+                        generate.assert_called_once_with("Ses testi.", "edge-emel", expected)
+
+    def test_unknown_and_unintegrated_voices_fail_without_generation(self):
+        with patch.object(main, "generate", side_effect=AssertionError("Generation must not start")) as generate:
+            for voice in ("unknown", None, [], {}, "enpe", "mms"):
+                with self.subTest(voice=voice):
+                    self.assert_bad_request(self.post("/api/speak", {"text": "Ses testi.", "voice": voice}))
+            generate.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

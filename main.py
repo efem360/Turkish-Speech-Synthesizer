@@ -5,6 +5,7 @@ import asyncio
 import importlib.util
 import os
 import logging
+import math
 import contextlib
 import subprocess
 import sys
@@ -426,10 +427,16 @@ def api_speak():
     text = raw_text.strip()
     voice_id = str(body.get("voice", "edge-emel"))
     try: speed = float(body.get("speed", 1.0))
-    except (TypeError, ValueError): speed = 1.0
+    except (TypeError, ValueError, OverflowError): speed = 1.0
+    if not math.isfinite(speed): speed = 1.0
     speed = max(0.5, min(2.0, speed))
     if not text: return jsonify(error="Lütfen seslendirilecek metni girin."), 400
     if len(text) > 12000: return jsonify(error="Metin en fazla 12.000 karakter olabilir."), 400
+    row = next((v for v in VOICE_CATALOG if v["id"] == voice_id), None)
+    if not row:
+        return jsonify(error="Bilinmeyen ses seçimi."), 400
+    if row["engine_id"] == "unavailable":
+        return jsonify(error=row.get("note", "Bu motor henüz entegre edilmedi.")), 400
     try:
         path = generate(text, voice_id, speed)
         return send_file(path, mimetype="audio/mpeg" if path.suffix == ".mp3" else "audio/wav", as_attachment=False)
