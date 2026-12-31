@@ -5,6 +5,7 @@ import asyncio
 import importlib.util
 import os
 import logging
+import math
 import contextlib
 import subprocess
 import sys
@@ -316,10 +317,21 @@ def verify_worker(task_id: str, voice_id: str):
         _logger.exception("Ses doğrulaması başarısız: %s", voice_id)
         update_task(task_id, state="failed", message="Doğrulama başarısız: " + str(exc), error=str(exc), progress=0, verified=False)
 
+class VoiceTaskConflict(RuntimeError):
+    def __init__(self, task_id: str):
+        self.task_id = task_id
+        super().__init__("Bu ses için doğrulama sürüyor. Kurulumu daha sonra yeniden başlatın.")
+
+
 def start_verify(voice_id: str):
     with _TASK_LOCK:
+        # Installation already includes verification; never start a second worker
+        # for the same voice while either operation is running.
+        for tid, task in _TASKS.items():
+            if task.get("voice_id") == voice_id and task.get("state") == "running":
+                return tid
         task_id = uuid.uuid4().hex[:12]
-        _TASKS[task_id] = {"id":task_id,"voice_id":voice_id,"state":"running","progress":None,
+        _TASKS[task_id] = {"id":task_id,"voice_id":voice_id,"operation":"verify","state":"running","progress":None,
                            "message":"Doğrulama kuyruğa alındı...","created":time.time(),"updated":time.time()}
     threading.Thread(target=verify_worker, args=(task_id, voice_id), daemon=True).start()
     return task_id
@@ -328,9 +340,12 @@ def start_install(voice_id: str):
     with _TASK_LOCK:
         for tid, task in _TASKS.items():
             if task.get("voice_id") == voice_id and task.get("state") == "running":
+                # A verification-only worker cannot satisfy an installation.
+                if task.get("operation") == "verify":
+                    raise VoiceTaskConflict(tid)
                 return tid, False
         task_id = uuid.uuid4().hex[:12]
-        _TASKS[task_id] = {"id":task_id,"voice_id":voice_id,"state":"running","progress":1,"message":"Kurulum kuyruğa alındı...","created":time.time(),"updated":time.time()}
+        _TASKS[task_id] = {"id":task_id,"voice_id":voice_id,"operation":"install","state":"running","progress":1,"message":"Kurulum kuyruğa alındı...","created":time.time(),"updated":time.time()}
     threading.Thread(target=install_worker, args=(task_id, voice_id), daemon=True).start()
     return task_id, True
 
@@ -386,17 +401,24 @@ def api_storage():
 
 @app.post("/api/install")
 def api_install():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="İstek JSON nesnesi olmalıdır."), 400
     voice_id = str(body.get("voice", ""))
     row = next((v for v in VOICE_CATALOG if v["id"] == voice_id), None)
     if not row or row["install"] == "none":
         return jsonify(error="Bu seçenek için otomatik kurulum mevcut değil."), 400
-    task_id, created = start_install(voice_id)
+    try:
+        task_id, created = start_install(voice_id)
+    except VoiceTaskConflict as exc:
+        return jsonify(error=str(exc), task_id=exc.task_id), 409
     return jsonify(task_id=task_id, created=created)
 
 @app.post("/api/verify")
 def api_verify():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="İstek JSON nesnesi olmalıdır."), 400
     voice_id = str(body.get("voice", ""))
     row = next((v for v in VOICE_CATALOG if v["id"] == voice_id), None)
     if not row or row["engine_id"] not in ("ema", "yazgi", "piper"):
@@ -413,14 +435,25 @@ def api_install_status(task_id):
 
 @app.post("/api/speak")
 def api_speak():
-    body = request.get_json(silent=True) or {}
-    text = str(body.get("text", "")).strip()
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="İstek JSON nesnesi olmalıdır."), 400
+    raw_text = body.get("text", "")
+    if not isinstance(raw_text, str):
+        return jsonify(error="Seslendirilecek metin yazı biçiminde olmalıdır."), 400
+    text = raw_text.strip()
     voice_id = str(body.get("voice", "edge-emel"))
     try: speed = float(body.get("speed", 1.0))
-    except (TypeError, ValueError): speed = 1.0
+    except (TypeError, ValueError, OverflowError): speed = 1.0
+    if not math.isfinite(speed): speed = 1.0
     speed = max(0.5, min(2.0, speed))
     if not text: return jsonify(error="Lütfen seslendirilecek metni girin."), 400
     if len(text) > 12000: return jsonify(error="Metin en fazla 12.000 karakter olabilir."), 400
+    row = next((v for v in VOICE_CATALOG if v["id"] == voice_id), None)
+    if not row:
+        return jsonify(error="Bilinmeyen ses seçimi."), 400
+    if row["engine_id"] == "unavailable":
+        return jsonify(error=row.get("note", "Bu motor henüz entegre edilmedi.")), 400
     try:
         path = generate(text, voice_id, speed)
         return send_file(path, mimetype="audio/mpeg" if path.suffix == ".mp3" else "audio/wav", as_attachment=False)

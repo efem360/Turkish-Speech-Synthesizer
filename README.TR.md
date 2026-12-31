@@ -1880,3 +1880,7 @@ DOCUMENTATION NOTES
 7. Model lisansları yazılım lisanslarından ayrı değerlendirilmelidir.
 8. README içindeki teknik bilgiler sürüm güncellemelerinde yeniden doğrulanmalıdır.
 -->
+
+## Çevrimdışı HTTP regresyon testleri
+
+Proje bağımlılıklarını kurduktan sonra `python -m unittest discover -s tests -v` komutunu çalıştırın. Flask'ın gerçek HTTP yönlendirmesi sentetik girdilerle sınanır. Ses üretimi ve görev çalışanları taklit edilir: hatalı istek gövdesi ve metin olmayan giriş, motoru başlatmadan JSON HTTP 400 döndürmelidir. Normal Türkçe metin, metin olarak gönderilen hız değeri ve geçerli görev başlatma da sınanır. Sonlu olmayan veya taşmaya neden olan hız değerleri normal 1,0 hızına döner; sonlu hızlar 0,5–2,0 sınırlarını korur. Bilinmeyen veya henüz entegre edilmemiş ses seçimleri üretim öncesinde JSON HTTP 400 döndürür. Aynı ses için yinelenen kurulum/doğrulama istekleri çalışan görevi paylaşır; doğrulama, doğrulamayı zaten içeren kuruluma katılabilir. Yalnızca doğrulama sürerken kurulum istenirse mevcut görev kimliğiyle JSON HTTP 409 döner ve tamamlandığında yeniden denenebilir. Farklı sesler bağımsız kalır. Bu test Windows, model, çevrimiçi ses üretimi veya ses kalitesi kabulü değildir.
