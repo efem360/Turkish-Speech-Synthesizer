@@ -1,38 +1,27 @@
 <div align="center">
 
-# 🔊 Turkish Text-to-Speech Reader
-### Multi-Engine • Local and Online • Turkish Text-to-Speech Platform
+<img src="./docs/assets/readme/hero.en.svg" width="1040" alt="Turkish Speech Synthesizer — Original conceptual speech engine illustration.">
 
-<p>
-  <a href="https://www.microsoft.com/windows">
-    <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows">
-  </a>
-  <a href="https://www.python.org/">
-    <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12">
-  </a>
-  <a href="https://flask.palletsprojects.com/">
-    <img src="https://img.shields.io/badge/Flask-3.x-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask">
-  </a>
-  <a href="#turkce-karakter-ve-unicode-destegi">
-    <img src="https://img.shields.io/badge/Language-English%20%2B%20Turkish-E30A17?style=for-the-badge" alt="Turkish">
-  </a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0"></a>
-</p>
+# efem360 Turkish Speech Synthesizer
 
-<p>
-  <a href="https://www.python.org/">
-    <img src="https://img.shields.io/badge/Architecture-64--bit-blue?style=flat-square" alt="64-bit Architecture">
-  </a>
-  <a href="#uygulama-arayuzu">
-    <img src="https://img.shields.io/badge/Interface-Web%20UI-purple?style=flat-square" alt="Web UI">
-  </a>
-  <a href="#desteklenen-ses-motorlari">
-    <img src="https://img.shields.io/badge/Engines-Multi--Engine-success?style=flat-square" alt="Multi Engine">
-  </a>
-  <a href="#ses-motorlarinin-calisma-prensibi">
-    <img src="https://img.shields.io/badge/Operating%20Mode-Local%20%2B%20Online-orange?style=flat-square" alt="Local and Online">
-  </a>
-</p>
+[![English](./docs/assets/readme/lang-en.svg)](./README.md) [![Türkçe](./docs/assets/readme/lang-tr.svg)](./README.TR.md)
+
+### Turn text into speech and choose your voice engine.
+
+**Piper TTS · Edge TTS · Local interface · Model management**
+
+[![Windows](https://img.shields.io/badge/Windows-Desktop-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask 3.x](https://img.shields.io/badge/Flask-3.x-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![v2.2 baseline](https://img.shields.io/badge/v2.2-Development%20baseline-4285F4?style=for-the-badge)](#-23-version-history)
+[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
+
+[![Source code](./docs/assets/readme/nav-source.en.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer/tree/main) [![Download source](./docs/assets/readme/nav-download.en.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer/archive/refs/heads/main.zip) [![Features](./docs/assets/readme/nav-features.en.svg)](#-3-core-features) [![Help](./docs/assets/readme/nav-help.en.svg)](#limitations)
+
+[![Installation](./docs/assets/readme/nav-installation.en.svg)](#installation) [![Application interface](./docs/assets/readme/nav-interface.en.svg)](#-16-application-interface) [![Privacy](./docs/assets/readme/nav-privacy.en.svg)](#-20-security-and-privacy) [![Developer library](./docs/assets/readme/nav-library.en.svg)](#development)
+
+
+[![Report a bug](./docs/assets/readme/nav-bug.en.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer/issues/new?title=%5BBug%5D%20) [![Request a feature](./docs/assets/readme/nav-feature.en.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer/issues/new?title=%5BFeature%5D%20) [![Star the project](./docs/assets/readme/nav-star.en.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer)
 
 </div>
 
