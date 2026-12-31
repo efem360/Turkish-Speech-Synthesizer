@@ -1,52 +1,27 @@
 <div align="center">
 
-# 🔊 Türkçe Sesli Okuyucu
+<img src="./docs/assets/readme/hero.tr.svg" width="1040" alt="Türkçe Ses Sentezleyici — Metni sese dönüştür.">
 
-### Çoklu Ses Motorlu • Yerel ve Çevrim İçi • Türkçe Metin Seslendirme Platformu
+# efem360 Türkçe Ses Sentezleyici
 
-<p>
-  <strong>Python</strong> ·
-  <strong>Flask</strong> ·
-  <strong>JavaScript</strong> ·
-  <strong>Piper TTS</strong> ·
-  <strong>Edge TTS</strong>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0"></a>
-</p>
+[![English](./docs/assets/readme/lang-en.svg)](./README.md) [![Türkçe](./docs/assets/readme/lang-tr.svg)](./README.TR.md)
 
-<p>
-  Windows üzerinde çalışan, farklı ses sentezleme motorlarını
-  tek bir arayüzden yönetmeyi amaçlayan Türkçe seslendirme uygulaması.
-</p>
+### Metni sese dönüştür, ses motorunu sen seç.
 
-<p>
-  <a href="https://www.microsoft.com/windows">
-    <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows">
-  </a>
-  <a href="https://www.python.org/">
-    <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12">
-  </a>
-  <a href="https://flask.palletsprojects.com/">
-    <img src="https://img.shields.io/badge/Flask-3.x-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask">
-  </a>
-  <a href="#turkce-karakter-ve-unicode-destegi">
-    <img src="https://img.shields.io/badge/Language-Turkish-E30A17?style=for-the-badge" alt="Turkish">
-  </a>
-</p>
+**Piper TTS · Edge TTS · Yerel arayüz · Model yönetimi**
 
-<p>
-  <a href="https://www.python.org/">
-    <img src="https://img.shields.io/badge/Architecture-64--bit-blue?style=flat-square" alt="64-bit Architecture">
-  </a>
-  <a href="#uygulama-arayuzu">
-    <img src="https://img.shields.io/badge/Interface-Web%20UI-purple?style=flat-square" alt="Web UI">
-  </a>
-  <a href="#desteklenen-ses-motorlari">
-    <img src="https://img.shields.io/badge/Engines-Multi--Engine-success?style=flat-square" alt="Multi Engine">
-  </a>
-  <a href="#ses-motorlarinin-calisma-prensibi">
-    <img src="https://img.shields.io/badge/Operating%20Mode-Local%20%2B%20Online-orange?style=flat-square" alt="Local and Online">
-  </a>
-</p>
+[![Windows](https://img.shields.io/badge/Windows-Desktop-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask 3.x](https://img.shields.io/badge/Flask-3.x-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![v2.2 baseline](https://img.shields.io/badge/v2.2-Geli%C5%9Ftirme%20taban%C4%B1-4285F4?style=for-the-badge)](#surum-gecmisi)
+[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
+
+[![Kaynak kod](./docs/assets/readme/nav-source.tr.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer/tree/main) [![Kaynak indir](./docs/assets/readme/nav-download.tr.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer/archive/refs/heads/main.zip) [![Özellikler](./docs/assets/readme/nav-features.tr.svg)](#temel-ozellikler) [![Yardım](./docs/assets/readme/nav-help.tr.svg)](#bilinen-sinirlamalar)
+
+[![Kurulum](./docs/assets/readme/nav-installation.tr.svg)](#kurulum) [![Uygulama arayüzü](./docs/assets/readme/nav-interface.tr.svg)](#uygulama-arayuzu) [![Gizlilik](./docs/assets/readme/nav-privacy.tr.svg)](#guvenlik-ve-gizlilik) [![Geliştirici kitaplığı](./docs/assets/readme/nav-library.tr.svg)](#gelistirme-ve-katkida-bulunma)
+
+
+[![Hata bildir](./docs/assets/readme/nav-bug.tr.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer/issues/new?title=%5BBug%5D%20) [![Özellik öner](./docs/assets/readme/nav-feature.tr.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer/issues/new?title=%5BFeature%5D%20) [![Projeye yıldız ver](./docs/assets/readme/nav-star.tr.svg)](https://github.com/efem360/Turkish-Speech-Synthesizer)
 
 </div>
 
@@ -1524,10 +1499,6 @@ python -m pip list
 python -c "import flask, edge_tts, pygame; print('Dependencies OK')"
 ```
 
-## Çevrimdışı HTTP regresyon testleri
-
-Proje bağımlılıklarını kurduktan sonra `python -m unittest discover -s tests -v` komutunu çalıştırın. Flask'ın gerçek HTTP yönlendirmesi sentetik girdilerle sınanır. Ses üretimi ve görev çalışanları taklit edilir: hatalı istek gövdesi ve metin olmayan giriş, motoru başlatmadan JSON HTTP 400 döndürmelidir. Normal Türkçe metin, metin olarak gönderilen hız değeri ve geçerli görev başlatma da sınanır. Sonlu olmayan veya taşmaya neden olan hız değerleri normal 1,0 hızına döner; sonlu hızlar 0,5–2,0 sınırlarını korur. Bilinmeyen veya henüz entegre edilmemiş ses seçimleri üretim öncesinde JSON HTTP 400 döndürür. Aynı ses için yinelenen kurulum/doğrulama istekleri çalışan görevi paylaşır; doğrulama, doğrulamayı zaten içeren kuruluma katılabilir. Yalnızca doğrulama sürerken kurulum istenirse mevcut görev kimliğiyle JSON HTTP 409 döner ve tamamlandığında yeniden denenebilir. Farklı sesler bağımsız kalır. Bu test Windows, model, çevrimiçi ses üretimi veya ses kalitesi kabulü değildir.
-
 ## 21.3. Edge TTS testi
 
 Örnek test:
@@ -1909,3 +1880,7 @@ DOCUMENTATION NOTES
 7. Model lisansları yazılım lisanslarından ayrı değerlendirilmelidir.
 8. README içindeki teknik bilgiler sürüm güncellemelerinde yeniden doğrulanmalıdır.
 -->
+
+## Çevrimdışı HTTP regresyon testleri
+
+Proje bağımlılıklarını kurduktan sonra `python -m unittest discover -s tests -v` komutunu çalıştırın. Flask'ın gerçek HTTP yönlendirmesi sentetik girdilerle sınanır. Ses üretimi ve görev çalışanları taklit edilir: hatalı istek gövdesi ve metin olmayan giriş, motoru başlatmadan JSON HTTP 400 döndürmelidir. Normal Türkçe metin, metin olarak gönderilen hız değeri ve geçerli görev başlatma da sınanır. Sonlu olmayan veya taşmaya neden olan hız değerleri normal 1,0 hızına döner; sonlu hızlar 0,5–2,0 sınırlarını korur. Bilinmeyen veya henüz entegre edilmemiş ses seçimleri üretim öncesinde JSON HTTP 400 döndürür. Aynı ses için yinelenen kurulum/doğrulama istekleri çalışan görevi paylaşır; doğrulama, doğrulamayı zaten içeren kuruluma katılabilir. Yalnızca doğrulama sürerken kurulum istenirse mevcut görev kimliğiyle JSON HTTP 409 döner ve tamamlandığında yeniden denenebilir. Farklı sesler bağımsız kalır. Bu test Windows, model, çevrimiçi ses üretimi veya ses kalitesi kabulü değildir.
